@@ -258,6 +258,15 @@ class TestActualCostRun(FrappeTestCase):
 		with self.assertRaises(StockEntryAlreadyCostedError):
 			other.save()
 
+	def test_manufacture_cannot_be_backdated_into_costed_period(self):
+		self.month1_acr()
+		with self.assertRaisesRegex(
+			frappe.ValidationError, "falls in the period of submitted Actual Cost Run"
+		):
+			demo.make_manufacture_entry(
+				COMPANY, "Product A", 10, 100000, "WH-1", posting_date=M1_TO, key="test backdated run"
+			)
+
 	def test_stale_snapshot_cannot_be_submitted(self):
 		self.make_runs(demo.MONTH1_RUNS[:3], 1)
 		self.book_overhead(1)
@@ -265,7 +274,7 @@ class TestActualCostRun(FrappeTestCase):
 		demo.make_manufacture_entry(
 			COMPANY, "Product A", 10, 100000, "WH-1", posting_date=M1_TO, key="test late run"
 		)
-		with self.assertRaises(frappe.ValidationError):
+		with self.assertRaisesRegex(frappe.ValidationError, "changed after Fetch Records"):
 			acr.submit()
 
 	# ------------------------------------------------------------------ cancellation

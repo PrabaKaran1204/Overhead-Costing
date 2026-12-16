@@ -157,6 +157,7 @@ required_apps = ["erpnext"]
 doc_events = {
 	"Stock Entry": {
 		"before_validate": "overhead_costing.overhead_costing.stock_entry.apply_standard_overhead",
+		"before_submit": "overhead_costing.overhead_costing.stock_entry.validate_period_not_costed",
 	},
 }
 

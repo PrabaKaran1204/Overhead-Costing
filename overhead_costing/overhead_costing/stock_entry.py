@@ -102,6 +102,33 @@ def apply_standard_overhead(doc, method=None):
 	doc.custom_standard_rate_source = source_acr
 
 
+def validate_period_not_costed(doc, method=None):
+	"""A Manufacture entry dated inside a submitted Actual Cost Run period would never be costed:
+	that run is closed and the next one starts after it, so its overhead could not be trued up."""
+	if doc.purpose != "Manufacture" or doc.get("is_return"):
+		return
+
+	costed_by = frappe.get_all(
+		"Actual Cost Run",
+		filters={
+			"company": doc.company,
+			"docstatus": 1,
+			"from_date": ["<=", doc.posting_date],
+			"to_date": [">=", doc.posting_date],
+		},
+		pluck="name",
+		limit=1,
+	)
+	if costed_by:
+		frappe.throw(
+			_(
+				"Posting Date {0} falls in the period of submitted Actual Cost Run {1}. Post the entry in "
+				"an open period, or cancel that Actual Cost Run first."
+			).format(frappe.bold(frappe.format(doc.posting_date, "Date")), frappe.bold(costed_by[0])),
+			title=_("Period Already Costed"),
+		)
+
+
 def get_finished_good(doc):
 	"""(item_code, stock qty) of the finished good.
 
