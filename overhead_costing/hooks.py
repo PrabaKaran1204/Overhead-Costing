@@ -8,7 +8,7 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["erpnext"]
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
@@ -154,6 +154,16 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
+doc_events = {
+	"Stock Entry": {
+		"before_validate": "overhead_costing.overhead_costing.stock_entry.apply_standard_overhead",
+	},
+}
+
+fixtures = [
+	{"dt": "Custom Field", "filters": [["module", "=", "Overhead Costing"]]},
+]
+
 # doc_events = {
 # 	"*": {
 # 		"on_update": "method",
@@ -186,7 +196,7 @@ app_license = "mit"
 # Testing
 # -------
 
-# before_tests = "overhead_costing.install.before_tests"
+before_tests = "overhead_costing.setup.install.before_tests"
 
 # Overriding Methods
 # ------------------------------
@@ -263,4 +273,3 @@ app_license = "mit"
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-
