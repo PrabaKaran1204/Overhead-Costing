@@ -1,0 +1,263 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "ACR-.YYYY.-.#####",
+ "creation": "2026-12-16 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "from_date",
+  "to_date",
+  "column_break_header",
+  "fg_adjustment_account",
+  "cost_center",
+  "journal_entry",
+  "amended_from",
+  "section_expenses",
+  "overhead_expenses",
+  "section_runs",
+  "production_runs",
+  "section_allocation",
+  "run_allocations",
+  "section_totals",
+  "total_pool",
+  "total_standard",
+  "total_difference",
+  "column_break_totals",
+  "total_cost_before_overhead",
+  "total_allocated",
+  "total_cost_after_overhead",
+  "allocation_ok"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "remember_last_selected_value": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "From Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "To Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_header",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Non-stock asset account under Stock Assets that carries the \"Dr Finished Goods\" side of the ACR journal (stock accounts cannot be posted by a Journal Entry under perpetual inventory).",
+   "fieldname": "fg_adjustment_account",
+   "fieldtype": "Link",
+   "label": "Finished Goods Overhead Adjustment Account",
+   "options": "Account",
+   "reqd": 1
+  },
+  {
+   "description": "Used on the journal lines. Defaults to the company's cost center.",
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "Journal Entry",
+   "no_copy": 1,
+   "options": "Journal Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Actual Cost Run",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "section_expenses",
+   "fieldtype": "Section Break",
+   "label": "Overhead Expenses and Variance"
+  },
+  {
+   "fieldname": "overhead_expenses",
+   "fieldtype": "Table",
+   "label": "Overhead Expenses",
+   "no_copy": 1,
+   "options": "ACR Overhead Expense",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_runs",
+   "fieldtype": "Section Break",
+   "label": "Production Runs"
+  },
+  {
+   "fieldname": "production_runs",
+   "fieldtype": "Table",
+   "label": "Production Runs",
+   "no_copy": 1,
+   "options": "ACR Production Run",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_allocation",
+   "fieldtype": "Section Break",
+   "label": "Overhead per Unit by Expense Type"
+  },
+  {
+   "fieldname": "run_allocations",
+   "fieldtype": "Table",
+   "label": "Run Allocations",
+   "no_copy": 1,
+   "options": "ACR Run Allocation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_totals",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "total_pool",
+   "fieldtype": "Currency",
+   "label": "Total Overhead Pool (Actual)",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_standard",
+   "fieldtype": "Currency",
+   "label": "Total Standard Absorbed",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_difference",
+   "fieldtype": "Currency",
+   "label": "Total Difference (Standard - Actual)",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_totals",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_cost_before_overhead",
+   "fieldtype": "Currency",
+   "label": "Total Cost Before Overhead",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_allocated",
+   "fieldtype": "Currency",
+   "label": "Total Allocated Overhead",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_cost_after_overhead",
+   "fieldtype": "Currency",
+   "label": "Total Cost After Allocation",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "allocation_ok",
+   "fieldtype": "Check",
+   "label": "Allocation OK (Allocated = Pool)",
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-16 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Overhead Costing",
+ "name": "Actual Cost Run",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Manufacturing Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

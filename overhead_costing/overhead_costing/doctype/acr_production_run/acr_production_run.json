@@ -1,0 +1,153 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-16 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "stock_entry",
+  "posting_date",
+  "warehouse",
+  "item_code",
+  "qty",
+  "column_break_cost",
+  "cost_before_overhead",
+  "standard_overhead",
+  "distribution_factor",
+  "allocated_overhead",
+  "column_break_result",
+  "cost_after_overhead",
+  "new_unit_cost",
+  "absorption_pct",
+  "fg_adjustment"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Stock Entry",
+   "options": "Stock Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Warehouse",
+   "options": "Warehouse",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty Produced",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_cost",
+   "fieldtype": "Column Break"
+  },
+  {
+   "columns": 1,
+   "fieldname": "cost_before_overhead",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Cost Before Overhead",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "description": "Standard overhead already carried by the Stock Entry.",
+   "fieldname": "standard_overhead",
+   "fieldtype": "Currency",
+   "label": "Standard Overhead",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "distribution_factor",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Distribution Factor %",
+   "precision": "6",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "allocated_overhead",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Allocated Overhead",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_result",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cost_after_overhead",
+   "fieldtype": "Currency",
+   "label": "Cost After Overhead",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "new_unit_cost",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "New Unit Cost",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "description": "Allocated / standard - 1. Blank when the entry carried no standard.",
+   "fieldname": "absorption_pct",
+   "fieldtype": "Percent",
+   "label": "Absorption %",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fg_adjustment",
+   "fieldtype": "Currency",
+   "label": "FG Adjustment (Actual - Standard)",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-16 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Overhead Costing",
+ "name": "ACR Production Run",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
