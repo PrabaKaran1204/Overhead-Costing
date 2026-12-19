@@ -26,6 +26,8 @@ from overhead_costing.overhead_costing.doctype.standard_overhead_rate.standard_o
 	get_standard_rates,
 )
 
+NO_STANDARD_ONLOAD_KEY = "overhead_costing_no_standard_item"
+
 
 def apply_standard_overhead(doc, method=None):
 	if doc.purpose != "Manufacture" or doc.docstatus == 2 or doc.get("is_return"):
@@ -44,6 +46,7 @@ def apply_standard_overhead(doc, method=None):
 	doc.set("custom_standard_cost_allocation", [])
 	doc.custom_total_standard_overhead = 0
 	doc.custom_standard_rate_source = None
+	doc.set_onload(NO_STANDARD_ONLOAD_KEY, None)
 
 	if not expense_types:
 		return
@@ -54,9 +57,10 @@ def apply_standard_overhead(doc, method=None):
 
 	rates, source_acr = get_standard_rates(doc.company, item_code, get_effective_posting_date(doc))
 	if not rates:
-		# Decision: never block production for a missing standard. The entry is valued at
-		# material cost only and the next Actual Cost Run allocates the full actual overhead
-		# to it (standard = 0), so nothing is lost or double counted.
+		# Production is not blocked (design note section 4). The toast confirms the save; the form
+		# keeps a persistent warning through __onload (public/js/stock_entry.js), since a toast
+		# disappears after a few seconds and the empty allocation table sits on another tab.
+		doc.set_onload(NO_STANDARD_ONLOAD_KEY, item_code)
 		frappe.msgprint(
 			_(
 				"No standard overhead rate exists yet for {0}. The entry is valued without overhead; "
@@ -66,7 +70,6 @@ def apply_standard_overhead(doc, method=None):
 			alert=True,
 		)
 		return
-
 	precision = doc.precision("total_additional_costs") or 2
 	total = 0.0
 	for expense_type in expense_types:
@@ -100,6 +103,18 @@ def apply_standard_overhead(doc, method=None):
 
 	doc.custom_total_standard_overhead = flt(total, precision)
 	doc.custom_standard_rate_source = source_acr
+
+
+def set_no_standard_onload(doc, method=None):
+	"""``onload``: flag a Manufacture entry that carries no standard overhead for its finished good, so
+	the form can show why its Standard Cost Allocation table is empty."""
+	if doc.purpose != "Manufacture" or doc.docstatus == 2 or doc.get("is_return"):
+		return
+	if doc.get("custom_standard_cost_allocation") or not get_expense_types(doc.company):
+		return
+	item_code, qty = get_finished_good(doc)
+	if item_code and qty > 0:
+		doc.set_onload(NO_STANDARD_ONLOAD_KEY, item_code)
 
 
 def validate_period_not_costed(doc, method=None):

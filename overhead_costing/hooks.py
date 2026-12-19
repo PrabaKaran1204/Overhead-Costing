@@ -154,8 +154,11 @@ required_apps = ["erpnext"]
 # ---------------
 # Hook on document methods and events
 
+doctype_js = {"Stock Entry": "public/js/stock_entry.js"}
+
 doc_events = {
 	"Stock Entry": {
+		"onload": "overhead_costing.overhead_costing.stock_entry.set_no_standard_onload",
 		"before_validate": "overhead_costing.overhead_costing.stock_entry.apply_standard_overhead",
 		"before_submit": "overhead_costing.overhead_costing.stock_entry.validate_period_not_costed",
 	},
