@@ -83,7 +83,7 @@ required_apps = ["erpnext"]
 # ------------
 
 # before_install = "overhead_costing.install.before_install"
-# after_install = "overhead_costing.install.after_install"
+after_install = "overhead_costing.setup.install.after_install"
 
 # Uninstallation
 # ------------

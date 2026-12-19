@@ -9,8 +9,9 @@ Run the steps in the order the specification prescribes:
     bench --site acr.local execute overhead_costing.setup.demo.load_month2_overhead
     bench --site acr.local execute overhead_costing.setup.demo.run_acr --kwargs "{'month': 2}"
 
-or everything at once with ``overhead_costing.setup.demo.run_all``. Every step skips work
-that already exists, so re-running is safe. ``run_acr`` can stop at draft
+or everything at once with ``overhead_costing.setup.demo.run_all``. ``install-app`` runs the
+first two steps automatically on a fresh site (``overhead_costing.setup.install.after_install``).
+Every step skips work that already exists, so re-running is safe. ``run_acr`` can stop at draft
 (``'submit': 0``) so the buttons can be shown in the UI.
 
 Assumptions (also in docs/design_note.md):
@@ -235,8 +236,7 @@ def ensure_setup_complete():
 			"fy_end_date": FY_END,
 			"language": "english",
 			"company_tagline": "Overhead costing demo",
-			"email": "admin@example.com",
-			"password": "admin",
+			# no email/password: the wizard would otherwise create an extra System Manager user
 			"chart_of_accounts": "Standard",
 		}
 	)
