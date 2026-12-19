@@ -9,7 +9,7 @@ its own DocTypes, Custom Fields on Stock Entry, and two `doc_events` on Stock En
 |---|---|---|
 | **Overhead Expense Type** | master, named `<type> - <abbr>` | `expense_type_name`, `company`, `expense_account`, `absorption_account`. Validated: both accounts belong to the company, are enabled ledgers, are not Stock type, and are in company currency. No account is mapped twice, so the pool cannot be counted twice. |
 | **Actual Cost Run** | submittable, `ACR-.YYYY.-.#####`, track changes | header `company`, `from_date`, `to_date`, `fg_adjustment_account`, `cost_center`. Read-only `journal_entry`, totals (`total_pool`, `total_standard`, `total_difference`, `total_cost_before_overhead`, `total_allocated`, `total_cost_after_overhead`) and `allocation_ok`. |
-| ACR Overhead Expense | child | `expense_type`, accounts, `standard_absorbed`, `pool_amount` (actual), `allocated_amount`, `difference` (std - actual), `status` (Over/Under-absorbed/Nil). This is also the Part 4 variance table. |
+| ACR Overhead Expense | child | `expense_type`, accounts, `standard_absorbed`, `pool_amount` (actual), `allocated_amount`, `difference` (std - actual), `status` (Over/Under-absorbed/Nil; No Standard when nothing was absorbed). This is also the Part 4 variance table. |
 | ACR Production Run | child | `stock_entry` (Link), `posting_date`, `warehouse`, `item_code`, `qty`, `cost_before_overhead`, `standard_overhead`, `distribution_factor`, `allocated_overhead`, `cost_after_overhead`, `new_unit_cost`, `absorption_pct`, `fg_adjustment` (actual - std) |
 | ACR Run Allocation | child (one row per run x type) | `stock_entry`, `item_code`, `expense_type`, `qty`, `allocated_amount`, `overhead_per_unit` (9 dp), `standard_amount` |
 | **Standard Overhead Rate** | system records (`in_create`) | `company`, `item_code`, `expense_type`, `rate` (9 dp), `valid_from`, `source_acr`. Index on (company, item_code, valid_from). |
@@ -72,7 +72,8 @@ item was produced. The entry records the source ACR in `custom_standard_rate_sou
 ACR deletes its rates. That cancel is blocked while a submitted Stock Entry links to it, so a posted
 standard never loses its source.
 
-**No standard yet:** the entry is saved, shows a warning, and is valued at material cost. The next
+**No standard yet:** the entry is saved and valued at material cost. A toast on save and an orange
+banner on the form (kept on reload) say so. The next
 ACR allocates its full actual overhead (standard = 0). Production is never blocked, and nothing is
 lost or counted twice.
 
@@ -80,11 +81,14 @@ lost or counted twice.
 
 * **Rounding.** Each share is computed at full precision, then rounded to currency precision. The
   per-type residue goes to the run with the largest share, so allocated = pool per type exactly.
-  `allocation_ok` checks this and submit requires it.
+  `allocation_ok` checks this and submit requires it. On the Stock Entry, standard = rate x qty is
+  rounded per expense row, so the total can differ by paise from the unrounded rate x qty (Product B:
+  27,689.06 vs 27,689.07). The ACR uses the posted amounts, and the true-up absorbs the difference.
 * **Period and double-inclusion checks.** From <= To. A submitted ACR may not overlap another of the
   same company, and a Stock Entry may not appear in two submitted ACRs (one bulk query).
 * **Stale data.** On submit the data is re-fetched and compared with the fetched snapshot. If entries
-  or postings changed after Fetch Records, the submit is refused.
+  or postings changed after Fetch Records, the submit is refused. The allocation is also recomputed,
+  and edited results are refused. So is an empty period (no runs, no pool), which would close the month.
 * **Closed periods.** A Manufacture entry cannot be submitted into a period that already has a
   submitted ACR; it would otherwise never be trued up.
 * **Cancellation.** An ACR cancel cancels its JE and deletes its rates. A Stock Entry inside a

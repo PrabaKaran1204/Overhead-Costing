@@ -72,7 +72,7 @@ Expected results (these match the assignment's self-check values):
 | Total after allocation | 51,124,000.00 | 4,820,000.00 |
 | Run 1 new unit cost | 15,094.48 | 13,388.89 |
 | Standard absorbed | 0.00 | 46,451.92 |
-| Difference (standard - actual) | -320,000.00 | -273,548.08 (all under-absorbed) |
+| Difference (standard - actual) | -320,000.00 (status: No Standard) | -273,548.08 (all under-absorbed) |
 | Journal Entry | Dr FG adjustment 320,000 / Cr expenses 320,000 | Dr Absorption 46,451.92 + FG adjustment 273,548.08 / Cr expenses 320,000 |
 
 ### Run the tests
