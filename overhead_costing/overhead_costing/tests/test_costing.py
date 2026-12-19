@@ -4,6 +4,7 @@ Covers the section 4 worked example, rounding, both variance directions and the
 zero-cost / zero-pool edge cases.
 """
 
+import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import flt
 
@@ -193,8 +194,15 @@ class TestAllocationRules(FrappeTestCase):
 		# nothing to allocate and nothing to allocate to is fine
 		self.assertEqual(allocate_overhead([], {"Rent": 0}), ({}, {}))
 
+	def test_variance_status_without_standard(self):
+		self.assertEqual(variance_status(variance(0, 1500), 0), "No Standard")
+		self.assertEqual(variance_status(variance(0, 0), 0), "No Standard")
+		self.assertEqual(variance_status(variance(1140, 1500), 1140), "Under-absorbed")
+		self.assertEqual(variance_status(variance(380, 300), 380), "Over-absorbed")
+		self.assertEqual(variance_status(variance(300, 300), 300), "Nil")
+
 	def test_negative_cost_throws(self):
-		with self.assertRaises(Exception):
+		with self.assertRaisesRegex(frappe.ValidationError, "negative cost before overhead"):
 			allocate_overhead([("bad", -1), ("ok", 10)], {"Rent": 100})
 
 	def test_month1_journal_has_single_finished_goods_debit(self):

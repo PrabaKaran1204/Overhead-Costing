@@ -10,9 +10,12 @@ from frappe.utils import add_days, flt
 
 from overhead_costing.overhead_costing.costing import ZeroAllocationBaseError
 from overhead_costing.overhead_costing.doctype.actual_cost_run.actual_cost_run import (
+	AllocationChangedError,
+	EmptyActualCostRunError,
 	OverlappingActualCostRunError,
 	StockEntryAlreadyCostedError,
 )
+from overhead_costing.overhead_costing.stock_entry import NO_STANDARD_ONLOAD_KEY
 from overhead_costing.setup import demo
 
 COMPANY = "_Test Overhead Costing Co"
@@ -113,6 +116,8 @@ class TestActualCostRun(FrappeTestCase):
 		self.assertEqual(len(acr.production_runs), 17)
 		self.assertAlmostEqual(flt(acr.production_runs[0].new_unit_cost, 2), 15094.48)
 		self.assertIsNone(acr.production_runs[0].absorption_pct)
+		# no standard in place yet: the rows are labelled as such, not as under-absorbed
+		self.assertEqual({row.status for row in acr.overhead_expenses}, {"No Standard"})
 
 		# allocation equals the pool per expense type, exactly
 		for expense in acr.overhead_expenses:
@@ -179,6 +184,27 @@ class TestActualCostRun(FrappeTestCase):
 		self.assertEqual(se.additional_costs, [])
 		self.assertEqual(next(d for d in se.items if d.is_finished_item).amount, 1500000)
 
+	def test_no_standard_rate_is_flagged_for_the_form(self):
+		"""The warning must outlive the save toast: the form reads __onload on save and on load."""
+		se = frappe.get_doc("Stock Entry", self.make_runs(demo.MONTH1_RUNS[:1], 1, submit=False)[0])
+		se.save()
+		self.assertEqual((se.get_onload() or {}).get(NO_STANDARD_ONLOAD_KEY), "Product A")
+
+		reloaded = frappe.get_doc("Stock Entry", se.name)
+		reloaded.run_method("onload")
+		self.assertEqual((reloaded.get_onload() or {}).get(NO_STANDARD_ONLOAD_KEY), "Product A")
+
+	def test_entry_with_standard_is_not_flagged(self):
+		self.month1_acr()
+		se = frappe.get_doc("Stock Entry", self.make_runs(demo.MONTH2_RUNS[:1], 2, submit=False)[0])
+		se.save()
+		self.assertTrue(se.custom_standard_cost_allocation)
+		self.assertFalse((se.get_onload() or {}).get(NO_STANDARD_ONLOAD_KEY))
+
+		reloaded = frappe.get_doc("Stock Entry", se.name)
+		reloaded.run_method("onload")
+		self.assertFalse((reloaded.get_onload() or {}).get(NO_STANDARD_ONLOAD_KEY))
+
 	def test_resave_rebuilds_rows_and_keeps_other_additional_costs(self):
 		self.month1_acr()
 		se = frappe.get_doc("Stock Entry", self.make_runs(demo.MONTH2_RUNS[:1], 2, submit=False)[0])
@@ -216,6 +242,7 @@ class TestActualCostRun(FrappeTestCase):
 		for row in acr.overhead_expenses:
 			self.assertEqual(row.difference, flt(row.standard_absorbed - row.pool_amount, 2))
 			self.assertEqual(row.status, "Under-absorbed")
+		self.assertTrue(all(run.absorption_pct > 0 for run in acr.production_runs))
 
 		acr.submit()
 		self.assert_true_up_posted(acr)
@@ -277,6 +304,43 @@ class TestActualCostRun(FrappeTestCase):
 		with self.assertRaisesRegex(frappe.ValidationError, "changed after Fetch Records"):
 			acr.submit()
 
+	def test_edited_allocation_cannot_be_submitted(self):
+		"""Moving allocation between runs keeps the per-type totals (allocation_ok stays 1), but would
+		change the standard rates; submit must recompute and refuse."""
+		self.make_runs(demo.MONTH1_RUNS[:3], 1)
+		self.book_overhead(1)
+		acr = self.new_acr(M1_FROM, M1_TO)
+
+		expense_type = acr.overhead_expenses[0].expense_type
+		first, second = [r for r in acr.run_allocations if r.expense_type == expense_type][:2]
+		first.allocated_amount = flt(first.allocated_amount + 1000, 2)
+		second.allocated_amount = flt(second.allocated_amount - 1000, 2)
+		first.overhead_per_unit = first.allocated_amount / first.qty
+		second.overhead_per_unit = second.allocated_amount / second.qty
+		acr.save()
+		self.assertTrue(acr.allocation_ok)
+
+		with self.assertRaises(AllocationChangedError):
+			frappe.get_doc("Actual Cost Run", acr.name).submit()
+
+	def test_edited_overhead_per_unit_cannot_be_submitted(self):
+		self.make_runs(demo.MONTH1_RUNS[:2], 1)
+		self.book_overhead(1)
+		acr = self.new_acr(M1_FROM, M1_TO)
+		acr.run_allocations[0].overhead_per_unit = flt(acr.run_allocations[0].overhead_per_unit) * 2
+		acr.save()
+		with self.assertRaises(AllocationChangedError):
+			frappe.get_doc("Actual Cost Run", acr.name).submit()
+
+	def test_unedited_allocation_submits_after_reload(self):
+		"""Values read back from the database (9 dp) pass the submit-time recomputation."""
+		self.make_runs(demo.MONTH1_RUNS, 1)
+		self.book_overhead(1)
+		acr = self.new_acr(M1_FROM, M1_TO)
+		doc = frappe.get_doc("Actual Cost Run", acr.name)
+		doc.submit()
+		self.assertTrue(doc.journal_entry)
+
 	# ------------------------------------------------------------------ cancellation
 	def test_cancel_reverses_journal_and_removes_rates(self):
 		acr = self.month1_acr()
@@ -311,12 +375,37 @@ class TestActualCostRun(FrappeTestCase):
 		self.assertTrue(rates)
 		self.assertTrue(all(rate == 0 for rate in rates))
 
+	def test_empty_period_cannot_be_submitted(self):
+		"""No production and no pool: nothing to post, and a submitted run would close the period."""
+		acr = self.new_acr(M1_FROM, M1_TO)
+		self.assertFalse(acr.production_runs)
+		self.assertFalse(acr.total_pool)
+		with self.assertRaises(EmptyActualCostRunError):
+			acr.submit()
+		self.assertEqual(frappe.db.get_value("Actual Cost Run", acr.name, "docstatus"), 0)
+		# the month stays open: a run with data can still be created and submitted
+		self.month1_acr()
+
 	def test_pool_without_production_cannot_be_allocated(self):
 		self.book_overhead(1)
 		acr = self.new_acr(M1_FROM, M1_TO, compute=False)
 		acr.fetch_records()
 		with self.assertRaises(ZeroAllocationBaseError):
 			acr.run_actual_cost()
+
+	# ------------------------------------------------------------------ form layout
+	def test_absorption_pct_is_a_grid_column(self):
+		meta = frappe.get_meta("ACR Production Run")
+		self.assertTrue(meta.get_field("absorption_pct").in_list_view)
+		in_list = [df for df in meta.fields if df.in_list_view]
+		# Frappe shows at most 10 grid columns; beyond that columns are silently dropped
+		self.assertLessEqual(sum(df.columns or 2 for df in in_list), 10)
+		for fieldname in ("warehouse", "item_code", "qty", "cost_before_overhead"):  # Part 2
+			self.assertTrue(meta.get_field(fieldname).in_list_view)
+
+	def test_no_standard_is_a_valid_status_option(self):
+		options = frappe.get_meta("ACR Overhead Expense").get_field("status").options.split("\n")
+		self.assertIn("No Standard", options)
 
 	# ------------------------------------------------------------------ permissions
 	def test_permissions(self):
