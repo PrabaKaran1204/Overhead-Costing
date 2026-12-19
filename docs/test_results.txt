@@ -1,15 +1,17 @@
 Command : bench --verbose --site acr.local run-tests --app overhead_costing
 Bench   : /home/praba/overhead-bench (frappe v15.131.0 / erpnext v15.129.0, stock version-15 branches, no local modifications)
-App     : overhead_costing @ 93ca9b6 + docs
+App     : overhead_costing @ ad9db20 + demo-on-install hook and its tests (test_install.py)
 Runtime : Python 3.11.18, MariaDB 10.6.22
-Run at  : 2026-12-19 10:14:04 UTC
+Run at  : 2026-12-19 10:52:39 UTC
 Note    : 'Message:' lines are msgprints captured during the run. 'No standard overhead rate' is this app's
           intended warning; 'BOM None not found' / 'Bin ... not found' come from ERPNext itself on
           independent (no BOM / no Work Order) Manufacture entries and are caught internally.
+          The 'demo data not loaded' / 'To load it manually' lines come from test_install.py, which
+          calls the install hook with the demo skipped.
 
 test_absorption_pct_is_a_grid_column (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_absorption_pct_is_a_grid_column) ... ok
 test_cancel_reverses_journal_and_removes_rates (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_cancel_reverses_journal_and_removes_rates) ... 
-test_cancel_reverses_journal_and_removes_rates (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_cancel_reverses_journal_and_removes_rates) (5.9s)
+test_cancel_reverses_journal_and_removes_rates (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_cancel_reverses_journal_and_removes_rates) (6.88s)
 ok
 test_edited_allocation_cannot_be_submitted (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_edited_allocation_cannot_be_submitted)
 Moving allocation between runs keeps the per-type totals (allocation_ok stays 1), but would ... Running "before_tests" hooks
@@ -195,10 +197,10 @@ Message: No standard overhead rate exists yet for Product A. The entry is valued
 Message: BOM None not found
 Message: No standard overhead rate exists yet for Product A. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
 test_empty_period_cannot_be_submitted (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_empty_period_cannot_be_submitted)
-No production and no pool: nothing to post, and a submitted run would close the period. (3.22s)
+No production and no pool: nothing to post, and a submitted run would close the period. (3.32s)
 ok
 test_entry_with_standard_is_not_flagged (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_entry_with_standard_is_not_flagged) ... 
-test_entry_with_standard_is_not_flagged (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_entry_with_standard_is_not_flagged) (3.29s)
+test_entry_with_standard_is_not_flagged (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_entry_with_standard_is_not_flagged) (3.86s)
 ok
 test_manufacture_cannot_be_backdated_into_costed_period (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_manufacture_cannot_be_backdated_into_costed_period) ... 
 Message: BOM None not found
@@ -292,7 +294,7 @@ Message: BOM None not found
 Message: BOM None not found
 Message: Bin {'item_code': 'RM-001', 'warehouse': 'Raw Material Store - _TOC'} not found
 Message: No standard overhead rate exists yet for Product A. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
-test_manufacture_cannot_be_backdated_into_costed_period (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_manufacture_cannot_be_backdated_into_costed_period) (3.34s)
+test_manufacture_cannot_be_backdated_into_costed_period (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_manufacture_cannot_be_backdated_into_costed_period) (3.49s)
 ok
 test_month1_self_check_values (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_month1_self_check_values) ... 
 Message: BOM None not found
@@ -385,7 +387,7 @@ Message: Bin {'item_code': 'Product A', 'warehouse': 'WH-1 - _TOC'} not found
 Message: No standard overhead rate exists yet for Product B. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
 Message: BOM None not found
 Message: No standard overhead rate exists yet for Product B. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
-test_month1_self_check_values (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_month1_self_check_values) (3.3s)
+test_month1_self_check_values (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_month1_self_check_values) (3.65s)
 ok
 test_month2_true_up_over_absorbed (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_month2_true_up_over_absorbed) ... 
 Message: BOM None not found
@@ -479,7 +481,7 @@ Message: No standard overhead rate exists yet for Product B. The entry is valued
 Message: BOM None not found
 Message: Bin {'item_code': 'Product B', 'warehouse': 'WH-3 - _TOC'} not found
 Message: No standard overhead rate exists yet for Product A. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
-test_month2_true_up_over_absorbed (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_month2_true_up_over_absorbed) (3.99s)
+test_month2_true_up_over_absorbed (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_month2_true_up_over_absorbed) (4.9s)
 ok
 test_month2_true_up_under_absorbed (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_month2_true_up_under_absorbed) ... 
 Message: BOM None not found
@@ -574,7 +576,7 @@ Message: BOM None not found
 Message: No standard overhead rate exists yet for Product A. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
 Message: BOM None not found
 Message: No standard overhead rate exists yet for Product A. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
-test_month2_true_up_under_absorbed (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_month2_true_up_under_absorbed) (4.02s)
+test_month2_true_up_under_absorbed (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_month2_true_up_under_absorbed) (5.1s)
 ok
 test_no_standard_is_a_valid_status_option (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_no_standard_is_a_valid_status_option) ... ok
 test_no_standard_rate_is_flagged_for_the_form (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_no_standard_rate_is_flagged_for_the_form)
@@ -674,10 +676,10 @@ Message: No standard overhead rate exists yet for Product B. The entry is valued
 Message: BOM None not found
 Message: No standard overhead rate exists yet for Product A. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
 Message: BOM None not found
-test_overlapping_period_is_rejected (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_overlapping_period_is_rejected) (3.19s)
+test_overlapping_period_is_rejected (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_overlapping_period_is_rejected) (3.76s)
 ok
 test_permissions (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_permissions) ... 
-test_permissions (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_permissions) (2.06s)
+test_permissions (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_permissions) (2.13s)
 ok
 test_pool_without_production_cannot_be_allocated (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_pool_without_production_cannot_be_allocated) ... ok
 test_resave_rebuilds_rows_and_keeps_other_additional_costs (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_resave_rebuilds_rows_and_keeps_other_additional_costs) ... 
@@ -769,7 +771,7 @@ Message: Bin {'item_code': 'Product A', 'warehouse': 'WH-2 - _TOC'} not found
 Message: No standard overhead rate exists yet for Product B. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
 Message: BOM None not found
 Message: No standard overhead rate exists yet for Product B. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
-test_resave_rebuilds_rows_and_keeps_other_additional_costs (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_resave_rebuilds_rows_and_keeps_other_additional_costs) (3.41s)
+test_resave_rebuilds_rows_and_keeps_other_additional_costs (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_resave_rebuilds_rows_and_keeps_other_additional_costs) (3.71s)
 ok
 test_run_whose_rates_were_used_cannot_be_cancelled (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_run_whose_rates_were_used_cannot_be_cancelled) ... 
 Message: BOM None not found
@@ -864,7 +866,7 @@ Message: BOM None not found
 Message: No standard overhead rate exists yet for Product B. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
 Message: BOM None not found
 Message: No standard overhead rate exists yet for Product A. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
-test_run_whose_rates_were_used_cannot_be_cancelled (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_run_whose_rates_were_used_cannot_be_cancelled) (3.48s)
+test_run_whose_rates_were_used_cannot_be_cancelled (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_run_whose_rates_were_used_cannot_be_cancelled) (4.51s)
 ok
 test_stale_snapshot_cannot_be_submitted (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_stale_snapshot_cannot_be_submitted) ... ok
 test_stock_entry_cannot_be_in_two_submitted_runs (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_stock_entry_cannot_be_in_two_submitted_runs) ... 
@@ -959,7 +961,7 @@ Message: Bin {'item_code': 'Product A', 'warehouse': 'WH-2 - _TOC'} not found
 Message: No standard overhead rate exists yet for Product B. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
 Message: BOM None not found
 Message: No standard overhead rate exists yet for Product B. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
-test_stock_entry_cannot_be_in_two_submitted_runs (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_stock_entry_cannot_be_in_two_submitted_runs) (3.17s)
+test_stock_entry_cannot_be_in_two_submitted_runs (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_stock_entry_cannot_be_in_two_submitted_runs) (3.72s)
 ok
 test_stock_entry_carries_standard_overhead (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_stock_entry_carries_standard_overhead) ... 
 Message: BOM None not found
@@ -1052,7 +1054,7 @@ Message: BOM None not found
 Message: No standard overhead rate exists yet for Product B. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
 Message: BOM None not found
 Message: No standard overhead rate exists yet for Product A. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
-test_stock_entry_carries_standard_overhead (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_stock_entry_carries_standard_overhead) (4.08s)
+test_stock_entry_carries_standard_overhead (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_stock_entry_carries_standard_overhead) (4.59s)
 ok
 test_stock_entry_in_submitted_run_cannot_be_cancelled (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_stock_entry_in_submitted_run_cannot_be_cancelled) ... 
 Message: BOM None not found
@@ -1147,7 +1149,7 @@ Message: BOM None not found
 Message: No standard overhead rate exists yet for Product A. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
 Message: BOM None not found
 Message: No standard overhead rate exists yet for Product A. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
-test_stock_entry_in_submitted_run_cannot_be_cancelled (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_stock_entry_in_submitted_run_cannot_be_cancelled) (4.44s)
+test_stock_entry_in_submitted_run_cannot_be_cancelled (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_stock_entry_in_submitted_run_cannot_be_cancelled) (5.02s)
 ok
 test_unedited_allocation_submits_after_reload (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_unedited_allocation_submits_after_reload)
 Values read back from the database (9 dp) pass the submit-time recomputation. ... 
@@ -1243,7 +1245,7 @@ Message: No standard overhead rate exists yet for Product A. The entry is valued
 Message: BOM None not found
 Message: No standard overhead rate exists yet for Product A. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
 test_unedited_allocation_submits_after_reload (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_unedited_allocation_submits_after_reload)
-Values read back from the database (9 dp) pass the submit-time recomputation. (3.39s)
+Values read back from the database (9 dp) pass the submit-time recomputation. (4.4s)
 ok
 test_zero_pool_posts_nothing (overhead_costing.overhead_costing.tests.test_actual_cost_run.TestActualCostRun.test_zero_pool_posts_nothing) ... ok
 test_absorption_pct_without_standard_is_undefined (overhead_costing.overhead_costing.tests.test_costing.TestAllocationRules.test_absorption_pct_without_standard_is_undefined) ... ok
@@ -1259,12 +1261,8 @@ test_zero_pool_allocates_zero (overhead_costing.overhead_costing.tests.test_cost
 test_month1_allocation (overhead_costing.overhead_costing.tests.test_costing.TestWorkedExample.test_month1_allocation) ... ok
 test_month2_true_up (overhead_costing.overhead_costing.tests.test_costing.TestWorkedExample.test_month2_true_up) ... ok
 test_standard_rates_formula_5 (overhead_costing.overhead_costing.tests.test_costing.TestWorkedExample.test_standard_rates_formula_5) ... ok
-
-----------------------------------------------------------------------
-Ran 37 tests in 63.404s
-
-OK
-
+test_loads_when_only_the_demo_company_exists (overhead_costing.overhead_costing.tests.test_install.TestDemoOnInstall.test_loads_when_only_the_demo_company_exists) ... ok
+test_skipped_install_changes_nothing (overhead_costing.overhead_costing.tests.test_install.TestDemoOnInstall.test_skipped_install_changes_nothing) ... 
 Message: BOM None not found
 Message: Bin {'item_code': 'Product A', 'warehouse': 'WH-5 - _TOC'} not found
 Message: No standard overhead rate exists yet for Product B. The entry is valued without overhead; the next Actual Cost Run will allocate its actual overhead.
@@ -1308,3 +1306,17 @@ Message: Overhead pool and standard absorbed are both zero; no Journal Entry pos
 Message: Run bad has a negative cost before overhead (-1).
 Message: The overhead pool is not zero but the total cost before overhead of the period is zero, so there is no base to distribute it on. Check the period's Manufacture Stock Entries.
 Message: The overhead pool is not zero but the total cost before overhead of the period is zero, so there is no base to distribute it on. Check the period's Manufacture Stock Entries.
+Overhead Costing: demo data not loaded (test).
+To load it manually:
+    bench --site acr.local execute overhead_costing.setup.demo.setup_masters
+    bench --site acr.local execute overhead_costing.setup.demo.load_month1
+ok
+test_skips_when_another_company_exists (overhead_costing.overhead_costing.tests.test_install.TestDemoOnInstall.test_skips_when_another_company_exists) ... ok
+test_skips_when_env_var_opts_out (overhead_costing.overhead_costing.tests.test_install.TestDemoOnInstall.test_skips_when_env_var_opts_out) ... ok
+test_skips_when_running_tests (overhead_costing.overhead_costing.tests.test_install.TestDemoOnInstall.test_skips_when_running_tests) ... ok
+test_skips_when_site_config_opts_out (overhead_costing.overhead_costing.tests.test_install.TestDemoOnInstall.test_skips_when_site_config_opts_out) ... ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 73.777s
+
+OK

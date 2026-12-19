@@ -24,35 +24,57 @@ No ERPNext or Frappe file is modified. The app adds DocTypes, Custom Fields on S
 * Frappe and ERPNext **version-15**. Developed and tested on frappe 15.131.0 and erpnext 15.129.0.
 * Perpetual inventory enabled on the company (the ERPNext default).
 
-### Installation
+### Installation (from the zip)
 
 ```bash
+unzip overhead_costing.zip -d ~/                 # gives ~/overhead_costing (a git repo, branch develop)
 cd ~/frappe-bench
-bench get-app <path-or-url-of-this-repo> --branch develop
-bench --site <site> install-app overhead_costing   # creates DocTypes and the Stock Entry custom fields
+bench get-app ~/overhead_costing                 # a local folder works because it is a git repo
+bench --site <site> install-app overhead_costing # also loads the demo data, see below
 bench --site <site> clear-cache
 ```
 
-### Load the sample data (section 5 of the assignment)
+A new site for the demo: `bench new-site <site> --install-app erpnext --install-app overhead_costing`.
 
-The loader is idempotent, so each step skips anything that already exists. Run the steps in the
-order the assignment prescribes. On a fresh site the first step also completes the ERPNext setup
-wizard (company **Precision Products Ltd**, INR, fiscal year Apr 2026 to Mar 2027).
+### Demo data (section 5 of the assignment)
+
+On a fresh site, `install-app` loads the demo automatically:
+
+* the setup wizard, if it has not been completed (company **Precision Products Ltd** / PPL, INR,
+  fiscal year Apr 2026 to Mar 2027, chart of accounts *Standard*)
+* masters: overhead, absorption, Finished Goods and payable accounts, `WH-1`..`WH-7`,
+  `Raw Material Store`, Product A/B, `RM-001`, the eight Overhead Expense Types
+* Month 1 (October 2026): raw material receipt, the 17 submitted Manufacture Stock Entries and the
+  overhead Journal Entry of 320,000
+
+Log in as Administrator and continue in the UI from step 1 below. Month 2 and both Actual Cost Runs
+are not preloaded: Month 2 entries take their standard overhead from the submitted Month 1 ACR.
+
+**When the demo is skipped.** The demo is only added to a fresh site. Install skips it, prints
+why and prints the manual commands when:
+
+* the site already has a company other than Precision Products Ltd (existing data is never changed)
+* `bench --site <site> set-config overhead_costing_skip_demo 1` was run before install, or
+* the environment variable `OVERHEAD_COSTING_SKIP_DEMO=1` is set.
+
+If loading fails, the app install still succeeds. The demo changes are rolled back, the traceback
+goes to the Error Log and the manual commands are printed.
+
+**Manual / remaining steps.** Every loader is idempotent, so each step skips what already exists:
 
 ```bash
-# masters: accounts, WH-1..WH-7, Product A/B, RM-001, the eight Overhead Expense Types
+# the part install-app runs
 bench --site <site> execute overhead_costing.setup.demo.setup_masters
-
-# Month 1 (October 2026): raw material receipt, the 17 Manufacture Stock Entries, overhead journal
 bench --site <site> execute overhead_costing.setup.demo.load_month1
 
-# Month 1 ACR. Leave out "submit": 0 to fetch, allocate and submit in one go.
-# With "submit": 0 it stops at a computed draft, which you can open and submit in the UI.
+# 1. Month 1 ACR. "submit": 0 stops at a computed draft that you open and submit in the UI.
 bench --site <site> execute overhead_costing.setup.demo.run_acr --kwargs "{'month': 1, 'submit': 0}"
 
-# after the Month 1 ACR is submitted: Month 2 (November 2026) entries pick up the standard
+# 2. after the Month 1 ACR is submitted: Month 2 (November 2026) entries pick up the standard
 bench --site <site> execute overhead_costing.setup.demo.load_month2_stock_entries
 bench --site <site> execute overhead_costing.setup.demo.load_month2_overhead
+
+# 3. Month 2 ACR (the true-up)
 bench --site <site> execute overhead_costing.setup.demo.run_acr --kwargs "{'month': 2, 'submit': 0}"
 ```
 
