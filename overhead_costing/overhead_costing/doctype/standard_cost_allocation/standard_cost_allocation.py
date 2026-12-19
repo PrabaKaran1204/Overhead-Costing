@@ -1,4 +1,4 @@
-# Copyright (c) 2026, prabakaran-fin and contributors
+# Copyright (c) 2026, PrabaKaran1204 and contributors
 # For license information, please see license.txt
 
 from frappe.model.document import Document

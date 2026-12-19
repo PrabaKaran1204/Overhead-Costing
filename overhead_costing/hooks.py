@@ -1,8 +1,8 @@
 app_name = "overhead_costing"
 app_title = "Overhead Costing"
-app_publisher = "prabakaran-fin"
+app_publisher = "PrabaKaran1204"
 app_description = "Month-end Actual Cost Run, standard overhead costing on Manufacture Stock Entries and month-end true-up for ERPNext v15"
-app_email = "prabakaran.b@finstein.ai"
+app_email = "prabakaran12042002@gmail.com"
 app_license = "mit"
 
 # Apps

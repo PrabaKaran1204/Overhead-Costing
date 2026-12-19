@@ -1,7 +1,7 @@
 [project]
 name = "overhead_costing"
 authors = [
-    { name = "prabakaran-fin", email = "prabakaran.b@finstein.ai"}
+    { name = "PrabaKaran1204", email = "prabakaran12042002@gmail.com"}
 ]
 description = "Month-end Actual Cost Run, standard overhead costing on Manufacture Stock Entries and month-end true-up for ERPNext v15"
 requires-python = ">=3.11"
