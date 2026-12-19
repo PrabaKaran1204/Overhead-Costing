@@ -120,7 +120,11 @@ def variance(standard_absorbed, actual, precision=2):
 	return flt(flt(standard_absorbed) - flt(actual), precision)
 
 
-def variance_status(diff):
+def variance_status(diff, standard_absorbed=None):
+	"""Label of a variance row. "No Standard" when nothing was absorbed at standard (Month 1, or items
+	without a standard rate yet): the whole pool is then the first allocation, not an under-absorption."""
+	if standard_absorbed is not None and not flt(standard_absorbed):
+		return "No Standard"
 	if diff > 0:
 		return "Over-absorbed"
 	if diff < 0:

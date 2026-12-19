@@ -21,12 +21,31 @@ from overhead_costing.overhead_costing.doctype.overhead_expense_type.overhead_ex
 	get_expense_types,
 )
 
+# Production Run results re-verified at submit, compared within RESULT_TOLERANCE (stored at 9 dp).
+RUN_RESULT_FIELDS = (
+	"distribution_factor",
+	"allocated_overhead",
+	"cost_after_overhead",
+	"new_unit_cost",
+	"absorption_pct",
+	"fg_adjustment",
+)
+RESULT_TOLERANCE = 1e-6
+
 
 class StockEntryAlreadyCostedError(frappe.ValidationError):
 	pass
 
 
 class OverlappingActualCostRunError(frappe.ValidationError):
+	pass
+
+
+class EmptyActualCostRunError(frappe.ValidationError):
+	pass
+
+
+class AllocationChangedError(frappe.ValidationError):
 	pass
 
 
@@ -44,11 +63,13 @@ class ActualCostRun(Document):
 		if not self.overhead_expenses:
 			frappe.throw(_("Click Fetch Records and Run Actual Cost before submitting."))
 		self.validate_records_unchanged()
+		self.validate_period_not_empty()
 		if not self.allocation_ok:
 			frappe.throw(
 				_("Total allocated overhead does not equal the overhead pool. Click Run Actual Cost."),
 				title=_("Allocation Not OK"),
 			)
+		self.validate_allocation_unchanged()
 
 	def on_submit(self):
 		self.make_journal_entry()
@@ -86,7 +107,7 @@ class ActualCostRun(Document):
 					"pool_amount": pool,
 					"standard_absorbed": standard,
 					"difference": diff,
-					"status": variance_status(diff),
+					"status": variance_status(diff, standard),
 				},
 			)
 
@@ -116,20 +137,34 @@ class ActualCostRun(Document):
 		if not self.overhead_expenses:
 			frappe.throw(_("Click Fetch Records first."))
 
+		result = self.calculate_allocation()
+		self.set("run_allocations", result.run_allocations)
+		for run, values in zip(self.production_runs, result.runs, strict=True):
+			run.update(values)
+		for expense in self.overhead_expenses:
+			expense.allocated_amount = result.allocated_by_type[expense.expense_type]
+
+		self.save()
+
+	def calculate_allocation(self):
+		"""Formulas 1-4 and 7 from the stored runs and pools. Returns the results, changes nothing.
+
+		:return: ``_dict(run_allocations=[row dicts], runs=[values per production run, same order],
+		        allocated_by_type={expense_type: amount})``
+		"""
 		precision = self.precision("total_pool")
 		pools = {row.expense_type: flt(row.pool_amount, precision) for row in self.overhead_expenses}
 		runs = [(row.stock_entry, flt(row.cost_before_overhead, precision)) for row in self.production_runs]
 		factors, allocations = allocate_overhead(runs, pools, precision)
 		standards = get_standard_absorbed([row.stock_entry for row in self.production_runs])
 
-		self.set("run_allocations", [])
+		result = frappe._dict(run_allocations=[], runs=[], allocated_by_type={})
 		for run in self.production_runs:
 			total = 0.0
 			for expense in self.overhead_expenses:
 				amount = allocations[(run.stock_entry, expense.expense_type)]
 				total += amount
-				self.append(
-					"run_allocations",
+				result.run_allocations.append(
 					{
 						"stock_entry": run.stock_entry,
 						"item_code": run.item_code,
@@ -138,24 +173,27 @@ class ActualCostRun(Document):
 						"allocated_amount": amount,
 						"overhead_per_unit": overhead_per_unit(amount, run.qty),
 						"standard_amount": flt(standards.get((run.stock_entry, expense.expense_type))),
-					},
+					}
 				)
 
 			total = flt(total, precision)
-			run.distribution_factor = factors[run.stock_entry] * 100
-			run.allocated_overhead = total
-			run.cost_after_overhead = flt(flt(run.cost_before_overhead) + total, precision)
-			run.new_unit_cost = new_unit_cost(run.cost_before_overhead, total, run.qty)
-			run.absorption_pct = absorption_pct(total, run.standard_overhead)
-			run.fg_adjustment = flt(total - flt(run.standard_overhead), precision)
+			result.runs.append(
+				{
+					"distribution_factor": factors[run.stock_entry] * 100,
+					"allocated_overhead": total,
+					"cost_after_overhead": flt(flt(run.cost_before_overhead) + total, precision),
+					"new_unit_cost": new_unit_cost(run.cost_before_overhead, total, run.qty),
+					"absorption_pct": absorption_pct(total, run.standard_overhead),
+					"fg_adjustment": flt(total - flt(run.standard_overhead), precision),
+				}
+			)
 
 		for expense in self.overhead_expenses:
-			expense.allocated_amount = flt(
+			result.allocated_by_type[expense.expense_type] = flt(
 				sum(allocations[(run.stock_entry, expense.expense_type)] for run in self.production_runs),
 				precision,
 			)
-
-		self.save()
+		return result
 
 	def ensure_draft(self):
 		if self.docstatus != 0:
@@ -287,6 +325,66 @@ class ActualCostRun(Document):
 					"Click Fetch Records and Run Actual Cost again."
 				),
 				title=_("Records Changed"),
+			)
+
+	def validate_period_not_empty(self):
+		"""A run with no production and no overhead posts nothing and creates no rates, yet as a submitted
+		run it would close the period for good (overlap check, backdating block). Refuse it."""
+		if self.production_runs or any(flt(r.pool_amount) for r in self.overhead_expenses):
+			return
+		frappe.throw(
+			_(
+				"There are no submitted Manufacture Stock Entries and no overhead postings between {0} and "
+				"{1}, so there is nothing to cost. Check the dates, or delete this draft. Submitting it would "
+				"close the period for later Actual Cost Runs."
+			).format(
+				frappe.bold(frappe.format(self.from_date, "Date")),
+				frappe.bold(frappe.format(self.to_date, "Date")),
+			),
+			EmptyActualCostRunError,
+			title=_("Nothing to Cost"),
+		)
+
+	def validate_allocation_unchanged(self):
+		"""Allocations feed the Journal Entry check and the standard rates, so recompute them from the
+		(already re-verified) runs and pools and refuse a draft whose stored results were edited.
+		Refusing rather than silently overwriting keeps what is posted equal to what the user reviewed."""
+		precision = self.precision("total_pool")
+		money_tolerance = 0.5 / (10 ** (precision or 2))
+		result = self.calculate_allocation()
+
+		def same(expected, stored, fields, tolerance):
+			return all(abs(flt(expected.get(f)) - flt(stored.get(f))) <= tolerance for f in fields)
+
+		expected_rows = {(r["stock_entry"], r["expense_type"]): r for r in result.run_allocations}
+		stored_rows = {(r.stock_entry, r.expense_type): r for r in self.run_allocations}
+		unchanged = (
+			expected_rows.keys() == stored_rows.keys()
+			and len(stored_rows) == len(self.run_allocations)
+			and all(
+				stored_rows[key].item_code == row["item_code"]
+				and same(row, stored_rows[key], ("allocated_amount", "standard_amount"), money_tolerance)
+				and same(row, stored_rows[key], ("qty", "overhead_per_unit"), RESULT_TOLERANCE)
+				for key, row in expected_rows.items()
+			)
+			and all(
+				same(values, run, RUN_RESULT_FIELDS, RESULT_TOLERANCE)
+				for values, run in zip(result.runs, self.production_runs, strict=True)
+			)
+			and all(
+				abs(flt(result.allocated_by_type.get(r.expense_type)) - flt(r.allocated_amount))
+				<= money_tolerance
+				for r in self.overhead_expenses
+			)
+		)
+		if not unchanged:
+			frappe.throw(
+				_(
+					"The allocation results do not match a fresh calculation from the fetched records. "
+					"Click Run Actual Cost again before submitting."
+				),
+				AllocationChangedError,
+				title=_("Allocation Changed"),
 			)
 
 	def set_totals(self):
